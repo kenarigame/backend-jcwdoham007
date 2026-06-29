@@ -1,22 +1,43 @@
 import { Request, Response } from "express";
 import {
   createUserService,
+  deleteUserService,
   getUserService,
   getUsersService,
-} from "../services/user.service";
+  updateUserService,
+} from "../services/user.service.js";
 
 export const getUsersController = async (req: Request, res: Response) => {
-  const result = await getUsersService();
+  const query = {
+    page: parseInt(req.query.page as string) || 1,
+    take: parseInt(req.query.take as string) || 3,
+    sortOrder: (req.query.sortOrder as string) || "desc",
+    sortBy: (req.query.sortBy as string) || "createdAt",
+    search: (req.query.search as string) || "",
+  };
+  const result = await getUsersService(query);
   res.status(200).send(result);
 };
 
-export const getUserController = (req: Request, res: Response) => {
+export const getUserController = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const result = getUserService(id);
+  const result = await getUserService(id);
   res.status(200).send(result);
 };
 
-export const createUserController = (req: Request, res: Response) => {
-  const result = createUserService(req.body.name);
+export const createUserController = async (req: Request, res: Response) => {
+  const result = await createUserService(req.body);
+  res.status(200).send(result);
+};
+
+export const updateUserController = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const result = await updateUserService(id, req.body);
+  res.status(200).send(result);
+};
+
+export const deleteUserController = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const result = await deleteUserService(id);
   res.status(200).send(result);
 };
